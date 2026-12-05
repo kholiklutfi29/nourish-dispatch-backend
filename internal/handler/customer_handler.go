@@ -53,6 +53,7 @@ func (h *CustomerHandler) GetCustomerProfile(c *gin.Context) {
 			http.StatusInternalServerError,
 			"failed to fetch customer",
 		)
+		return
 	}
 
 	response.Success(
@@ -92,6 +93,7 @@ func (h *CustomerHandler) GetCostumerAddress(c *gin.Context) {
 			http.StatusInternalServerError,
 			"failed to fetch customer",
 		)
+		return
 	}
 
 	response.Success(

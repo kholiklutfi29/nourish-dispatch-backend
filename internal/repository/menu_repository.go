@@ -3,10 +3,12 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/kholiklutfi29/nourish-dispatch/internal/apperrors"
 	"github.com/kholiklutfi29/nourish-dispatch/internal/models"
+	"github.com/lib/pq"
 )
 
 type MenuRepository struct {
@@ -353,6 +355,57 @@ func (r *MenuRepository) GetRestaurantMenus(
 
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+
+	return menus, nil
+}
+
+func (r *MenuRepository) GetMenuByIDs(
+	ctx context.Context,
+	tx *sql.Tx,
+	menuIDs []uuid.UUID,
+) ([]models.Menu, error) {
+	query := `
+		SELECT
+            id,
+            restaurant_id,
+            name,
+            price,
+            is_available
+        FROM menus
+        WHERE id = ANY($1)
+	`
+	rows, err := tx.QueryContext(
+		ctx, query, pq.Array(menuIDs),
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	menus := make([]models.Menu, 0, len(menuIDs))
+
+	for rows.Next() {
+		var menu models.Menu
+
+		err := rows.Scan(
+			&menu.ID,
+			&menu.RestaurantID,
+			&menu.Name,
+			&menu.Price,
+			&menu.IsAvailable,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan menu: %w", err)
+		}
+
+		menus = append(menus, menu)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("failed to iterate menus: %w", err)
 	}
 
 	return menus, nil

@@ -73,7 +73,7 @@ func (h *CartHandler) GetCartByCustomer(c *gin.Context) {
 		return
 	}
 
-	result, err := h.cartService.GetCartByCustomer(
+	result, err := h.cartService.GetCartByCustomerID(
 		c.Request.Context(),
 		customerID,
 	)
@@ -98,7 +98,7 @@ func (h *CartHandler) GetMyCart(c *gin.Context) {
 	}
 
 	// call service
-	result, err := h.cartService.GetCartByCustomer(
+	result, err := h.cartService.GetCartByCustomerID(
 		c.Request.Context(),
 		customerID,
 	)

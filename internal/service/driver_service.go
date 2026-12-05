@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
+	"log"
 
 	"github.com/google/uuid"
 	"github.com/kholiklutfi29/nourish-dispatch/internal/apperrors"
@@ -41,17 +41,19 @@ func (s *DriverService) GetDriverProfile(
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, apperrors.ErrDriverNotFound
 		}
-		return nil, fmt.Errorf("failed to get driver profile: %w", err)
+
+		log.Printf("[ERROR] DriverService.GetDriverProfile: failed to get driver profile: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response dto
 	return &dto.DriverResponse{
-		UserID: driver.UserID,
-		VehicleType: driver.VehicleType,
+		UserID:       driver.UserID,
+		VehicleType:  driver.VehicleType,
 		VehiclePlate: driver.VehiclePlate,
-		Status: string(driver.Status),
-		CreatedAt: driver.CreatedAt,
-		UpdatedAt: driver.UpdatedAt,
+		Status:       string(driver.Status),
+		CreatedAt:    driver.CreatedAt,
+		UpdatedAt:    driver.UpdatedAt,
 	}, nil
 }
 
@@ -71,7 +73,8 @@ func (s *DriverService) UpdateDriverProfile(
 			return apperrors.ErrDriverNotFound
 		}
 
-		return fmt.Errorf("failed to update driver profile %w", err)
+		log.Printf("[ERROR] DriverService.UpdateDriverProfile: failed to update driver profile: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -85,7 +88,7 @@ func (s *DriverService) UpdateDriverStatus(
 	if status != "OFFLINE" && status != "AVAILABLE" {
 		return apperrors.ErrInvalidDriverStatus
 	}
-	
+
 	return s.driverRespository.UpdateDriverStatus(
 		ctx, driverID, status,
 	)
@@ -98,19 +101,20 @@ func (s *DriverService) GetAllDrivers(
 	drivers, err := s.driverRespository.GetAllDrivers(ctx)
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch drivers: %w", err)
+		log.Printf("[ERROR] DriverService.GetAllDrivers: failed to fetch drivers: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response dto
 	responses := make([]dto.DriverResponse, 0, len(drivers))
 	for _, driver := range drivers {
 		response := dto.DriverResponse{
-			UserID: driver.UserID,
-			VehicleType: driver.VehicleType,
+			UserID:       driver.UserID,
+			VehicleType:  driver.VehicleType,
 			VehiclePlate: driver.VehiclePlate,
-			Status: string(driver.Status),
-			CreatedAt: driver.CreatedAt,
-			UpdatedAt: driver.UpdatedAt,
+			Status:       string(driver.Status),
+			CreatedAt:    driver.CreatedAt,
+			UpdatedAt:    driver.UpdatedAt,
 		}
 		responses = append(responses, response)
 	}
@@ -127,19 +131,20 @@ func (s *DriverService) GetDriverByStatus(
 	)
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch drivers: %w", err)
+		log.Printf("[ERROR] DriverService.GetDriverByStatus: failed to fetch drivers: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response
 	responses := make([]dto.DriverResponse, 0, len(drivers))
 	for _, driver := range drivers {
 		response := dto.DriverResponse{
-			UserID: driver.UserID,
-			VehicleType: driver.VehicleType,
+			UserID:       driver.UserID,
+			VehicleType:  driver.VehicleType,
 			VehiclePlate: driver.VehiclePlate,
-			Status: string(driver.Status),
-			CreatedAt: driver.CreatedAt,
-			UpdatedAt: driver.UpdatedAt,
+			Status:       string(driver.Status),
+			CreatedAt:    driver.CreatedAt,
+			UpdatedAt:    driver.UpdatedAt,
 		}
 		responses = append(responses, response)
 	}
@@ -156,14 +161,13 @@ func (s *DriverService) GetDriverDetails(
 	)
 
 	if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            return nil, apperrors.ErrDriverNotFound
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, apperrors.ErrDriverNotFound
+		}
 
-        return nil, fmt.Errorf(
-            "failed to get driver details: %w", err,
-        )
-    }
+		log.Printf("[ERROR] DriverService.GetDriverDetails: failed to get driver details: %v", err)
+		return nil, apperrors.ErrInternal
+	}
 
 	// handle nullable phone
 	var phone *string
@@ -173,16 +177,15 @@ func (s *DriverService) GetDriverDetails(
 
 	// map model to response dto
 	return &dto.DriverDetailResponse{
-		UserID: driver.UserID,
-		Name: driver.Name,
-		Email: driver.Email,
-		Phone: phone,
-		IsActive: driver.IsActive,
-		VehicleType: driver.VehicleType,
+		UserID:       driver.UserID,
+		Name:         driver.Name,
+		Email:        driver.Email,
+		Phone:        phone,
+		IsActive:     driver.IsActive,
+		VehicleType:  driver.VehicleType,
 		VehiclePlate: driver.VehiclePlate,
-		Status: string(driver.Status),
-		CreatedAt: driver.CreatedAt,
-		UpdatedAt: driver.UpdatedAt,
+		Status:       string(driver.Status),
+		CreatedAt:    driver.CreatedAt,
+		UpdatedAt:    driver.UpdatedAt,
 	}, nil
 }
-
