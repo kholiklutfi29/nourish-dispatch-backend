@@ -45,7 +45,7 @@ func (h *CartItemHandler) CreateCartItem(c *gin.Context) {
 	}
 
 	// get cart id by customer id
-	cart, err := h.cartService.GetCartByCustomer(
+	cart, err := h.cartService.GetCartByCustomerID(
 		c.Request.Context(),
 		customerID,
 	)
@@ -98,7 +98,7 @@ func (h *CartItemHandler) GetCartItems(c *gin.Context) {
 	}
 
 	// get cart id by customer id
-	cart, err := h.cartService.GetCartByCustomer(
+	cart, err := h.cartService.GetCartByCustomerID(
 		c.Request.Context(),
 		customerID,
 	)

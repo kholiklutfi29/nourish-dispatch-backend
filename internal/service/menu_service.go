@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
+	"log"
 	"strings"
 
 	"github.com/google/uuid"
@@ -105,7 +105,8 @@ func (s *MenuService) GetMyMenu(
 	)
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch menu: %w", err)
+		log.Printf("[ERROR] MenuService.GetMyMenu: failed to fetch menu: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response
@@ -130,7 +131,7 @@ func (s *MenuService) GetMenuDetail(
 	ctx context.Context,
 	menuID uuid.UUID,
 ) (*dto.MenuResponse, error) {
-	// call response
+	// call repository
 	menu, err := s.menuRepository.GetMenuDetail(
 		ctx, menuID,
 	)
@@ -140,7 +141,8 @@ func (s *MenuService) GetMenuDetail(
 			return nil, apperrors.ErrMenuNotFound
 		}
 
-		return nil, fmt.Errorf("failed to fetch menu detail: %w", err)
+		log.Printf("[ERROR] MenuService.GetMenuDetail: failed to fetch menu detail: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response
@@ -172,7 +174,9 @@ func (s *MenuService) UpdateMenuInfo(
 		if errors.Is(err, apperrors.ErrMenuNotFound) {
 			return apperrors.ErrMenuNotFound
 		}
-		return fmt.Errorf("failed to update menu info: %w", err)
+
+		log.Printf("[ERROR] MenuService.UpdateMenuInfo: failed to update menu info: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -194,7 +198,9 @@ func (s *MenuService) UpdateMenuPrice(
 		if errors.Is(err, apperrors.ErrMenuNotFound) {
 			return apperrors.ErrMenuNotFound
 		}
-		return fmt.Errorf("failed to update menu price: %w", err)
+
+		log.Printf("[ERROR] MenuService.UpdateMenuPrice: failed to update menu price: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -215,7 +221,9 @@ func (s *MenuService) UpdateMenuAvailability(
 		if errors.Is(err, apperrors.ErrMenuNotFound) {
 			return apperrors.ErrMenuNotFound
 		}
-		return fmt.Errorf("failed to update menu availability: %w", err)
+
+		log.Printf("[ERROR] MenuService.UpdateMenuAvailability: failed to update menu availability: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -234,7 +242,9 @@ func (s *MenuService) SoftDeleteMenu(
 		if errors.Is(err, apperrors.ErrMenuNotFound) {
 			return apperrors.ErrMenuNotFound
 		}
-		return fmt.Errorf("failed to update menu availability: %w", err)
+
+		log.Printf("[ERROR] MenuService.SoftDeleteMenu: failed to delete menu: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
@@ -251,7 +261,8 @@ func (s *MenuService) GetRestaurantMenus(
 	)
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch menu: %w", err)
+		log.Printf("[ERROR] MenuService.GetRestaurantMenus: failed to fetch menu: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	responses := make([]dto.MenuResponse, 0, len(menus))

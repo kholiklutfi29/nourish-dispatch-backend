@@ -17,7 +17,7 @@ func NewCartItemRepository(db *sql.DB) *CartItemRepository {
 	return &CartItemRepository{
 		db: db,
 	}
-} 
+}
 
 func (r *CartItemRepository) CreateCartItem(
 	ctx context.Context,
@@ -43,7 +43,7 @@ func (r *CartItemRepository) CreateCartItem(
 	return err
 }
 
-func (r *CartItemRepository) GetCartItems(
+func (r *CartItemRepository) GetCartItemsByID(
 	ctx context.Context,
 	cartID uuid.UUID,
 ) ([]*models.CartItem, error) {
@@ -112,14 +112,14 @@ func (r *CartItemRepository) AddCartItem(
 			updated_at = NOW()
 	`
 	_, err := r.db.ExecContext(
-        ctx,
-        query,
-        cartItem.ID,
-        cartItem.CartID,
-        cartItem.MenuID,
-        cartItem.Quantity,
-    )
-    return err
+		ctx,
+		query,
+		cartItem.ID,
+		cartItem.CartID,
+		cartItem.MenuID,
+		cartItem.Quantity,
+	)
+	return err
 }
 
 // delete one
@@ -127,7 +127,7 @@ func (r *CartItemRepository) DeleteCartItem(
 	ctx context.Context,
 	cartItemID uuid.UUID,
 	cartID uuid.UUID,
-) error  {
+) error {
 	query := `
 		DELETE FROM cart_items
 		WHERE id = $1
@@ -155,23 +155,47 @@ func (r *CartItemRepository) DeleteCartItem(
 }
 
 func (r *CartItemRepository) ClearCartItems(
-    ctx context.Context,
-    cartID uuid.UUID,
+	ctx context.Context,
+	cartID uuid.UUID,
 ) error {
-    query := `
+	query := `
         DELETE FROM cart_items
         WHERE cart_id = $1
     `
 
-    _, err := r.db.ExecContext(
-        ctx,
-        query,
-        cartID,
-    )
-	
-    if err != nil {
-        return err
-    }
+	_, err := r.db.ExecContext(
+		ctx,
+		query,
+		cartID,
+	)
 
-    return nil
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+
+func (r *CartItemRepository) ClearCartItemsCheckout(
+	ctx context.Context,
+	tx *sql.Tx,
+	cartID uuid.UUID,
+) error {
+	query := `
+        DELETE FROM cart_items
+        WHERE cart_id = $1
+    `
+
+	_, err := tx.ExecContext(
+		ctx,
+		query,
+		cartID,
+	)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

@@ -35,6 +35,8 @@ func SetupRouter(db *sql.DB) *gin.Engine {
 	menuRepository := repository.NewMenuRepository(db)
 	cartRepository := repository.NewCartRepository(db)
 	cartItemRepository := repository.NewCartItemRepository(db)
+	orderRepository := repository.NewOrderRepository(db)
+	orderItemRepository := repository.NewOrderItemRepository(db)
 
 	// =====================================
 	// Service
@@ -89,6 +91,15 @@ func SetupRouter(db *sql.DB) *gin.Engine {
 		cartRepository,
 	)
 
+	orderService := service.NewOrderService(
+		db,
+		orderRepository,
+		cartRepository,
+		cartItemRepository,
+		menuRepository,
+		orderItemRepository,
+	)
+
 	// =====================================
 	// Handler
 	// =====================================
@@ -123,6 +134,10 @@ func SetupRouter(db *sql.DB) *gin.Engine {
 
 	cartItemHandler := handler.NewCartItemHandler(
 		cartItemService, cartService,
+	)
+
+	orderHandler := handler.NewOrderHandler(
+		orderService,
 	)
 
 	// =====================================
@@ -352,6 +367,33 @@ func SetupRouter(db *sql.DB) *gin.Engine {
 		customerCartItem.DELETE("/:cartItemID", cartItemHandler.DeleteCartItem)
 		customerCartItem.DELETE("", cartItemHandler.ClearCartItems)
 	}
+
+
+	// =====================================
+	// Cart Routes
+	// =====================================
+
+	// -------------------------------------
+	// Protected Routes - ADMIN
+	// -------------------------------------
+	adminOrder := protected.Group("/admin/orders")
+	adminOrder.Use(middleware.RequireRole("ADMIN"))
+	{
+
+	}
+
+	// -------------------------------------
+	// Protected Routes - CUSTOMER
+	// -------------------------------------
+	customerOrder := protected.Group("/orders")
+	customerOrder.Use(middleware.RequireRole("CUSTOMER"))
+	{
+		customerOrder.POST("", orderHandler.CreateOrder)
+		customerOrder.GET("", orderHandler.GetMyOrders)
+		customerOrder.GET("/:id", orderHandler.GetOrderByID)
+		customerOrder.PATCH("/:id", orderHandler.UpdateOrderStatus)
+	}
+
 
 	return r
 }

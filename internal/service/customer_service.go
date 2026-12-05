@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"log"
 
 	"github.com/google/uuid"
 	"github.com/kholiklutfi29/nourish-dispatch/internal/apperrors"
@@ -40,9 +41,8 @@ func (s *CustomerService) GetCustomerProfile(
 			return nil, apperrors.ErrCustomerNotFound
 		}
 
-		return nil, errors.New(
-			"failed to get customer by id",
-		)
+		log.Printf("[ERROR] CustomerService.GetCustomerProfile: failed to get customer by id: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to response dto
@@ -74,19 +74,18 @@ func (s *CustomerService) GetCostumerAddress(
 			return nil, apperrors.ErrCustomerNotFound
 		}
 
-		return nil, errors.New(
-			"failed to get customer by id",
-		)
+		log.Printf("[ERROR] CustomerService.GetCustomerAddress: failed to get customer by id: %v", err)
+		return nil, apperrors.ErrInternal
 	}
 
 	// map model to dto
 	return &dto.CustomerAddressResponse{
-		UserID: customerID,
+		UserID:         customerID,
 		DefaultAddress: customer.DefaultAddress,
-		Latitude: customer.Latitude,
-		Longitude: customer.Longitude,
-		CreatedAt: customer.CreatedAt,
-		UpdatedAt: customer.UpdatedAt,
+		Latitude:       customer.Latitude,
+		Longitude:      customer.Longitude,
+		CreatedAt:      customer.CreatedAt,
+		UpdatedAt:      customer.UpdatedAt,
 	}, nil
 }
 
@@ -107,9 +106,8 @@ func (s *CustomerService) UpdateCustomerAddress(
 			return apperrors.ErrCustomerNotFound
 		}
 
-		return errors.New(
-			"failed to get customer by id",
-		)
+		log.Printf("[ERROR] CustomerService.GetCustomerProfile: failed to get customer by id: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil

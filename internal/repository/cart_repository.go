@@ -63,7 +63,7 @@ func (r *CartRepository) CreateCart(
 	return createdCart, nil
 }
 
-func (r *CartRepository) GetCartByCustomer(
+func (r *CartRepository) GetCartByCustomerID(
 	ctx context.Context,
 	customerID uuid.UUID,
 ) (*models.Cart, error) {

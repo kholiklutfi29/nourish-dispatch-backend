@@ -23,12 +23,19 @@ var (
 	ErrCustomerNotFound = errors.New("customer not found")
 
 	ErrMenuNotFound = errors.New("menu not found")
+	ErrInvalidMenu = errors.New("Invalid menu")
+	ErrMenuUnavailable = errors.New("Menu unavailable")
 
 	ErrInvalidMenuName = errors.New("menu name is required")
 
 	ErrInvalidMenuPrice = errors.New("menu price is required")
 
 	ErrCartNotFound = errors.New("cart not found")
+	ErrCartEmpty = errors.New("cart empty")
 
 	ErrCartItemNotFound = errors.New("cart item not found")
+
+	ErrOrderNotFound = errors.New("order not found")
+
+	ErrInvalidOrderStatus = errors.New("invalid order status")
 )

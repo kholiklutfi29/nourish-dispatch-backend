@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
+	"log"
 
 	"github.com/google/uuid"
 	"github.com/kholiklutfi29/nourish-dispatch/internal/apperrors"
@@ -14,7 +14,7 @@ import (
 )
 
 type CartService struct {
-	db *sql.DB
+	db             *sql.DB
 	cartRepository *repository.CartRepository
 }
 
@@ -23,7 +23,7 @@ func NewCartService(
 	cartRepository *repository.CartRepository,
 ) *CartService {
 	return &CartService{
-		db: db,
+		db:             db,
 		cartRepository: cartRepository,
 	}
 }
@@ -35,12 +35,12 @@ func (s *CartService) CreateCart(
 ) (*dto.CartResponse, error) {
 	// create model
 	cart := &models.Cart{
-		ID: uuid.New(),
-		CustomerID: customerID,
+		ID:           uuid.New(),
+		CustomerID:   customerID,
 		RestaurantID: restaurantID,
 	}
 
-	// call repository 
+	// call repository
 	result, err := s.cartRepository.CreateCart(
 		ctx, cart,
 	)
@@ -50,40 +50,41 @@ func (s *CartService) CreateCart(
 	}
 
 	response := &dto.CartResponse{
-		ID: result.ID,
-		CustomerID: result.CustomerID,
+		ID:           result.ID,
+		CustomerID:   result.CustomerID,
 		RestaurantID: result.RestaurantID,
-		CreatedAt: result.CreatedAt,
-		UpdatedAt: result.UpdatedAt,
+		CreatedAt:    result.CreatedAt,
+		UpdatedAt:    result.UpdatedAt,
 	}
 
 	return response, nil
 }
 
-func (s *CartService) GetCartByCustomer(
+func (s *CartService) GetCartByCustomerID(
 	ctx context.Context,
 	costumerID uuid.UUID,
 ) (*dto.CartResponse, error) {
 	// call service
-	cart, err := s.cartRepository.GetCartByCustomer(
+	cart, err := s.cartRepository.GetCartByCustomerID(
 		ctx, costumerID,
 	)
 
 	if err != nil {
-        if errors.Is(err, sql.ErrNoRows) {
-            return nil, apperrors.ErrCartNotFound
-        }
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, apperrors.ErrCartNotFound
+		}
 
-        return nil, fmt.Errorf("failed to get cart by customer: %w", err)
-    }
+		log.Printf("[ERROR] CartService.GetCartByCustomer: failed to get cart by customer: %v", err)
+		return nil, apperrors.ErrInternal
+	}
 
 	// parse to dto
 	response := &dto.CartResponse{
-		ID: cart.ID,
-		CustomerID: cart.CustomerID,
+		ID:           cart.ID,
+		CustomerID:   cart.CustomerID,
 		RestaurantID: cart.RestaurantID,
-		CreatedAt: cart.CreatedAt,
-		UpdatedAt: cart.UpdatedAt,
+		CreatedAt:    cart.CreatedAt,
+		UpdatedAt:    cart.UpdatedAt,
 	}
 
 	return response, nil
@@ -103,7 +104,9 @@ func (s *CartService) DeleteCart(
 		if errors.Is(err, apperrors.ErrCartNotFound) {
 			return apperrors.ErrCartNotFound
 		}
-		return fmt.Errorf("failed to update menu availability: %w", err)
+
+		log.Printf("[ERROR] CartService.DeleteCart: failed to delete cart: %v", err)
+		return apperrors.ErrInternal
 	}
 
 	return nil
